@@ -7,7 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "test:soap": "playwright test --config evals/playwright.config.ts"
+    "test:soap": "playwright test --config evals/playwright.config.ts manual-soap.spec.ts",
+    "test:referral": "node --experimental-strip-types --test evals/referral/intake.test.cjs",
+    "test:e2e": "playwright test --config evals/playwright.config.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.74.0",

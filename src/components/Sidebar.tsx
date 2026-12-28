@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { LayoutDashboard, Users, PlusCircle, Settings, Stethoscope, Menu, X } from "lucide-react";
+import { LayoutDashboard, Users, PlusCircle, Settings, Stethoscope, ClipboardList, Menu, X } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 
@@ -10,6 +10,7 @@ const links = [
     { name: "Dashboard", href: "/", icon: LayoutDashboard },
     { name: "Patients", href: "/patients", icon: Users },
     { name: "New Encounter", href: "/encounter", icon: PlusCircle },
+    { name: "Referral Review", href: "/referrals", icon: ClipboardList },
     { name: "Settings", href: "/settings", icon: Settings },
 ];
 

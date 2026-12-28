@@ -28,7 +28,9 @@
 Attach images to a local encounter and reopen saved notes in the same browser.
 Automated image analysis and billing suggestions are unavailable.
 
-### 4. Referral evidence evaluation
+### 4. Referral intake review
+
+Open **Referral Review** to review four administrative fields against attributed source excerpts and export the reviewed JSON. See the [packet format and held-out results](evals/referral/INTAKE.md).
 
 Run the [Python benchmark](evals/referral/README.md) to compare retrieval baselines and inspect source-level failures. See the [engineering roadmap](docs/roadmap.md) for the audit and the next portfolio milestone.
 
