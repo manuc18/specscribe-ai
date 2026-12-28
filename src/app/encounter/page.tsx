@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Save, FileText, Sparkles, UserPlus, CheckCircle2, Loader2, ArrowLeft } from "lucide-react";
+import { Save, FileText, UserPlus, CheckCircle2, Loader2, ArrowLeft } from "lucide-react";
 import { AudioRecorder } from "@/components/AudioRecorder";
 import { TranscriptViewer } from "@/components/TranscriptViewer";
 import { LesionImagePanel, LesionImage } from "@/components/LesionImagePanel";
@@ -15,7 +15,6 @@ export default function EncounterPage() {
     const [patients, setPatients] = useState<Patient[]>([]);
     const [selectedPatientId, setSelectedPatientId] = useState<string>("");
     const [encounter, setEncounter] = useState<Encounter | null>(null);
-    const [isGenerating, setIsGenerating] = useState(false);
     const [isCoding, setIsCoding] = useState(false);
     const [statusMessage, setStatusMessage] = useState("");
 
@@ -41,37 +40,6 @@ export default function EncounterPage() {
             ...prev,
             transcript: prev.transcript + newText
         } : null);
-    };
-
-    const generateSOAP = async () => {
-        if (!encounter?.transcript) return;
-        setIsGenerating(true);
-        setStatusMessage("AI is analyzing transcript...");
-
-        try {
-            const res = await fetch("/api/generate-soap", {
-                method: "POST",
-                body: JSON.stringify({
-                    transcript: encounter.transcript,
-                    patient_name: encounter.patient_name
-                })
-            });
-
-            if (!res.ok) throw new Error("Generation failed");
-            const data = await res.json();
-
-            setEncounter(prev => prev ? {
-                ...prev,
-                soap_note: data.soap_note
-            } : null);
-
-            setStatusMessage("SOAP note generated successfully");
-            setTimeout(() => setStatusMessage(""), 3000);
-        } catch (e) {
-            setStatusMessage("Error generating SOAP note");
-        } finally {
-            setIsGenerating(false);
-        }
     };
 
     const suggestCodes = async () => {
@@ -203,17 +171,11 @@ export default function EncounterPage() {
                             <FileText size={18} className="text-primary" />
                             Clinical SOAP Note
                         </span>
-                        <button
-                            onClick={generateSOAP}
-                            disabled={!encounter.transcript || isGenerating}
-                            className="text-[10px] md:text-xs flex items-center gap-2 bg-primary/10 text-primary hover:bg-primary/20 border border-primary/20 px-3 py-1.5 rounded-lg font-bold transition-all disabled:opacity-50"
-                        >
-                            {isGenerating ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />}
-                            <span className="hidden xs:inline">Generate with AI</span>
-                            <span className="xs:hidden">Generate</span>
-                        </button>
                     </div>
                     <div className="p-4 md:p-6 space-y-6 md:space-y-8">
+                        <p className="text-sm text-muted-foreground">
+                            Automated drafting is unavailable. Use the transcript to enter your note below.
+                        </p>
                         <SOAPSection
                             title="Subjective"
                             value={encounter.soap_note.subjective}

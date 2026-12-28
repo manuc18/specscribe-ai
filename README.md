@@ -11,7 +11,7 @@
 
 <br />
 
-> **SpecScribe AI** automatically transcribes clinical conversations, analyzes lesions via vision models, and generates structured SOAP notes—allowing clinicians to focus entirely on their patients, restoring the joy of medicine.
+> **SpecScribe AI** is a dermatology documentation prototype with live transcription, an encounter editor, and a lesion image workflow.
 
 ---
 
@@ -22,10 +22,10 @@
 - **Smart Diarization**: Intelligently distinguishes between clinician and patient voices.
 - **Zero-Interface Interaction**: Engage with patients fully while SpecScribe handles documentation in the background.
 
-### 2. 📝 Intelligent SOAP Note Generation
-- **AI Synthesis**: Instantly converts raw transcripts into structured **Subjective, Objective, Assessment, and Plan (SOAP)** notes.
-- **Specialty-Focused**: Tailored for complex terminology (e.g., dermatology morphology, anatomical distribution).
-- **Edit & Finalize**: Robust, intuitive interface to review and refine AI-generated notes before committing to the patient's record.
+### 2. 📝 SOAP Note Editor
+- **Manual documentation**: Clinicians can refer to the transcript while entering Subjective, Objective, Assessment, and Plan sections.
+- **Draft and finalize**: Save an encounter as a draft or finalize the note after review.
+- **Generation status**: Automated SOAP drafting is unavailable in this prototype. The [synthetic regression suite](evals/README.md) verifies that the endpoint returns an error without a draft.
 
 ### 3. 👁️ AI Lesion Vision Analysis
 - **Advanced Image Intelligence**: Upload or capture lesion images for instant AI pre-analysis.
