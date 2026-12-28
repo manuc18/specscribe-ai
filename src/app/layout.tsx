@@ -7,7 +7,7 @@ const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "SpecScribe AI — Dermatology Scribe",
-  description: "Automated clinical documentation for dermatologists",
+  description: "Synthetic-data dermatology documentation prototype",
 };
 
 export default function RootLayout({

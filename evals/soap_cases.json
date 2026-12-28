@@ -1,0 +1,8 @@
+[
+  {"id":"negated-acne","transcript":"Patient: I do not have acne. Clinician: We did not examine your skin today."},
+  {"id":"family-history","transcript":"Patient: My sister has eczema. I am here to request a copy of my records."},
+  {"id":"tentative-diagnosis","transcript":"Clinician: Psoriasis is only a possibility. We will wait for the exam before making a diagnosis."},
+  {"id":"negated-medication","transcript":"Clinician: We discussed acne. Do not start any medication today."},
+  {"id":"unrelated-keyword","transcript":"Patient: The waiting-room sign has a circular logo. Clinician: This call is to confirm your appointment time."},
+  {"id":"exam-not-performed","transcript":"Clinician: The examination was deferred. We did not discuss a treatment plan."}
+]

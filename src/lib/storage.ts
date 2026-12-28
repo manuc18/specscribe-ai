@@ -1,5 +1,4 @@
-// Local storage abstraction for demo mode
-// When Supabase is not configured, we use localStorage for persistence
+// Browser-local storage for the synthetic demo.
 
 export interface Patient {
     id: string;
@@ -51,7 +50,7 @@ export interface Encounter {
     transcript: string;
     soap_note: SOAPNote;
     codes: MedicalCode[];
-    lesion_analyses: LesionAnalysis[];
+    lesion_analyses: (Partial<LesionAnalysis> & { imageId: string })[];
     duration_seconds: number;
 }
 
@@ -212,17 +211,14 @@ export function getDashboardStats() {
 
     const completedToday = todaysEncounters.filter(e => e.status === 'completed').length;
     const pendingReview = encounters.filter(e => e.status === 'review').length;
-    const totalDuration = todaysEncounters.reduce((sum, e) => sum + (e.duration_seconds || 0), 0);
-    const timeSavedMinutes = Math.round(totalDuration * 0.6 / 60); // estimate 60% time saved
 
     return {
-        patientsToday: todaysEncounters.length,
+        patientsToday: new Set(todaysEncounters.map(encounter => encounter.patient_id)).size,
         totalPatients: patients.length,
         encountersToday: todaysEncounters.length,
         completedToday,
         pendingReview,
         totalEncounters: encounters.length,
-        timeSavedMinutes,
         drafts: encounters.filter(e => e.status === 'draft').length,
     };
 }

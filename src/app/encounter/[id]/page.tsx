@@ -96,6 +96,9 @@ export default function ReviewEncounterPage() {
                             <h2 className="font-bold text-white uppercase tracking-widest text-xs">Medical Codes</h2>
                         </div>
                         <div className="p-5 space-y-3">
+                            {encounter.codes.length > 0 && (
+                                <p className="text-xs text-muted-foreground">Historical demo codes. Verify independently before use.</p>
+                            )}
                             {encounter.codes.map((code, idx) => (
                                 <div key={idx} className="p-4 rounded-2xl bg-secondary/30 border border-border/30">
                                     <div className="flex justify-between font-mono font-bold text-primary text-sm mb-1">
@@ -129,12 +132,6 @@ export default function ReviewEncounterPage() {
                                                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                                                 />
                                             </div>
-                                            {analysis.lesion_type && (
-                                                <div className="px-2">
-                                                    <p className="text-[10px] font-bold text-white truncate">{analysis.lesion_type}</p>
-                                                    <p className="text-[8px] text-muted-foreground uppercase">{analysis.concern_level}</p>
-                                                </div>
-                                            )}
                                         </div>
                                     ))}
                                 </div>
