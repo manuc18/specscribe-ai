@@ -1,0 +1,75 @@
+[
+  {
+    "id": "derm-intake",
+    "documents": [
+      {"id": "fax-1", "source": "Intake fax, page 1", "text": "Requested service: dermatology consultation. Order signed by the sending clinician."},
+      {"id": "fax-2", "source": "Intake fax, page 2", "text": "Current insurance carrier: Example Silver Plan. Member identifier DEMO-104."},
+      {"id": "portal-1", "source": "Payer portal, latest response", "text": "Preapproval is not required for the requested specialist visit."},
+      {"id": "portal-0", "source": "Payer portal, superseded response", "superseded": true, "text": "Prior authorization is required. Prior authorization is pending."},
+      {"id": "routing-1", "source": "Clinic routing memo", "text": "Route signed dermatology orders to Intake Queue C."}
+    ],
+    "queries": [
+      {"id": "latest-authorization", "text": "Current prior authorization requirement", "relevant": ["portal-1"]},
+      {"id": "insurance", "text": "Insurance carrier", "relevant": ["fax-2"]},
+      {"id": "ordered-service", "text": "Requested service on the signed order", "relevant": ["fax-1"]},
+      {"id": "missing-callback", "text": "Scheduling callback phone number", "relevant": []}
+    ]
+  },
+  {
+    "id": "imaging-intake",
+    "documents": [
+      {"id": "imaging-fax", "source": "Referral fax, page 1", "text": "Requested service: imaging consultation. Referrer included a signed request."},
+      {"id": "clinic-1", "source": "Front desk message", "text": "Reach the scheduling desk by telephone at 202-555-0147."},
+      {"id": "payer-1", "source": "Payer verification response", "text": "Coverage is active. Network eligibility verified for the imaging center."},
+      {"id": "payer-archive", "source": "Superseded eligibility response", "superseded": true, "text": "Eligibility pending. Coverage inactive under the previous policy."}
+    ],
+    "queries": [
+      {"id": "scheduling-phone", "text": "Scheduling callback phone number", "relevant": ["clinic-1"]},
+      {"id": "current-coverage", "text": "Current coverage and network eligibility", "relevant": ["payer-1"]},
+      {"id": "missing-member-id", "text": "Insurance member identifier", "relevant": []},
+      {"id": "unverified-authorization", "text": "Prior authorization network policy", "relevant": []}
+    ]
+  },
+  {
+    "id": "equipment-intake",
+    "documents": [
+      {"id": "new-order", "source": "Updated signed order", "text": "Signed request for a mobility equipment assessment. This replaces the previous request."},
+      {"id": "old-order", "source": "Superseded signed order", "superseded": true, "text": "Signed order for an overnight monitoring kit."},
+      {"id": "intake-checklist", "source": "Intake checklist", "text": "The signature is present. The benefits review is still pending. Clinical records are missing."},
+      {"id": "fax-cover", "source": "Fax cover sheet", "text": "Packet has three pages. Sending office: Example Community Practice."}
+    ],
+    "queries": [
+      {"id": "replacement-order", "text": "Current signed order for equipment", "relevant": ["new-order"]},
+      {"id": "missing-records", "text": "Missing clinical records", "relevant": ["intake-checklist"]},
+      {"id": "missing-interpreter", "text": "Interpreter language preference", "relevant": []}
+    ]
+  },
+  {
+    "id": "infusion-intake",
+    "documents": [
+      {"id": "benefits-1", "source": "Payer benefits message", "text": "The patient is covered under Example Green Plan. Benefits verification is complete."},
+      {"id": "auth-1", "source": "Payer authorization message", "text": "Precertification response: extra documentation requested. Review is pending."},
+      {"id": "auth-form", "source": "Referral attachment", "text": "Authorization request form attached. Filed by the referring practice."},
+      {"id": "contact-1", "source": "Scheduling desk note", "text": "Scheduling desk requests an email response when the file is ready."}
+    ],
+    "queries": [
+      {"id": "authorization-evidence", "text": "Prior authorization request and payer response", "relevant": ["auth-1", "auth-form"]},
+      {"id": "verified-benefits", "text": "Benefits verification and plan name", "relevant": ["benefits-1"]},
+      {"id": "missing-appointment-time", "text": "Confirmed appointment date and time", "relevant": []}
+    ]
+  },
+  {
+    "id": "specialist-intake",
+    "documents": [
+      {"id": "referral-update", "source": "Updated referring office fax", "text": "The referring office sends an amended request for a specialist review."},
+      {"id": "eligibility-1", "source": "Payer portal", "text": "Plan enrollment is active. The procedure-specific benefit has not been verified."},
+      {"id": "scheduler", "source": "Patient scheduling note", "text": "Call the patient after 3 p.m. Patient asks to arrange a clinic visit."},
+      {"id": "visit-archive", "source": "Superseded appointment message", "superseded": true, "text": "Confirmed appointment date and time: 14 March at 11 a.m. This slot was cancelled."}
+    ],
+    "queries": [
+      {"id": "current-appointment", "text": "Confirmed appointment date and time", "relevant": []},
+      {"id": "preferred-call-time", "text": "When to call the patient", "relevant": ["scheduler"]},
+      {"id": "enrollment-status", "text": "Active insurance enrollment", "relevant": ["eligibility-1"]}
+    ]
+  }
+]

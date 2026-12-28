@@ -1,12 +1,11 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { Save, FileText, UserPlus, CheckCircle2, Loader2, ArrowLeft } from "lucide-react";
+import { useState, useEffect, useCallback } from "react";
+import { Save, FileText, UserPlus, CheckCircle2, ArrowLeft } from "lucide-react";
 import { AudioRecorder } from "@/components/AudioRecorder";
 import { TranscriptViewer } from "@/components/TranscriptViewer";
 import { LesionImagePanel, LesionImage } from "@/components/LesionImagePanel";
 import { getPatients, Patient, createNewEncounter, saveEncounter, Encounter } from "@/lib/storage";
-import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
@@ -15,7 +14,6 @@ export default function EncounterPage() {
     const [patients, setPatients] = useState<Patient[]>([]);
     const [selectedPatientId, setSelectedPatientId] = useState<string>("");
     const [encounter, setEncounter] = useState<Encounter | null>(null);
-    const [isCoding, setIsCoding] = useState(false);
     const [statusMessage, setStatusMessage] = useState("");
 
     useEffect(() => {
@@ -42,33 +40,12 @@ export default function EncounterPage() {
         } : null);
     };
 
-    const suggestCodes = async () => {
-        if (!encounter?.soap_note.assessment) return;
-        setIsCoding(true);
-        setStatusMessage("Suggesting medical codes...");
-
-        try {
-            const res = await fetch("/api/suggest-codes", {
-                method: "POST",
-                body: JSON.stringify({ soap_note: encounter.soap_note })
-            });
-
-            if (!res.ok) throw new Error("Coding suggestion failed");
-            const data = await res.json();
-
-            setEncounter(prev => prev ? {
-                ...prev,
-                codes: data.codes.map((c: any) => ({ ...c, status: 'suggested' }))
-            } : null);
-
-            setStatusMessage("Medical codes suggested");
-            setTimeout(() => setStatusMessage(""), 3000);
-        } catch (e) {
-            setStatusMessage("Error suggesting codes");
-        } finally {
-            setIsCoding(false);
-        }
-    };
+    const handleImagesChange = useCallback((images: LesionImage[]) => {
+        setEncounter(prev => prev ? {
+            ...prev,
+            lesion_analyses: images.map(image => ({ imageId: image.id, image_src: image.src })),
+        } : null);
+    }, []);
 
     const handleSaveEncounter = (status: Encounter['status'] = 'draft') => {
         if (!encounter) return;
@@ -205,56 +182,10 @@ export default function EncounterPage() {
 
                 {/* Right Panel: Images & Codes */}
                 <section className="flex flex-col gap-4 lg:col-span-3 h-fit">
-                    <LesionImagePanel
-                        onImagesChange={(images) => {
-                            if (!encounter) return;
-                            setEncounter(prev => prev ? {
-                                ...prev,
-                                lesion_analyses: images.map(img => ({
-                                    imageId: img.id,
-                                    image_src: img.src,
-                                    ...(img.analysisJson || {})
-                                } as any))
-                            } : null);
-                        }}
-                    />
-
-                    <div className="bg-card border border-border/50 rounded-2xl p-5 flex-1 flex flex-col">
-                        <div className="flex justify-between items-center mb-4">
-                            <h3 className="font-bold text-white text-xs uppercase tracking-widest">Medical Billing</h3>
-                            <button
-                                onClick={suggestCodes}
-                                disabled={!encounter.soap_note.assessment || isCoding}
-                                className="text-[10px] bg-primary/10 text-primary px-2 py-1 rounded border border-primary/20 font-bold hover:bg-primary/20 transition-all disabled:opacity-50"
-                            >
-                                {isCoding ? "..." : "Suggest"}
-                            </button>
-                        </div>
-
-                        <div className="space-y-3 flex-1 overflow-y-auto">
-                            {encounter.codes.map((code, idx) => (
-                                <div key={idx} className="p-3 rounded-xl bg-secondary/30 border border-border/30 group hover:border-primary/50 transition-all">
-                                    <div className="flex justify-between items-start mb-1">
-                                        <span className="font-bold text-primary font-mono text-sm">{code.code}</span>
-                                        <span className="text-[10px] font-bold text-muted-foreground bg-muted/50 px-1.5 py-0.5 rounded">{code.type}</span>
-                                    </div>
-                                    <p className="text-xs text-white/80 line-clamp-2 leading-relaxed">{code.description}</p>
-                                    <div className="mt-2 flex items-center justify-between">
-                                        <div className="w-16 h-1 bg-muted rounded-full overflow-hidden">
-                                            <div className="h-full bg-primary" style={{ width: `${code.confidence * 100}%` }} />
-                                        </div>
-                                        <span className="text-[8px] font-bold text-primary">{Math.round(code.confidence * 100)}% Match</span>
-                                    </div>
-                                </div>
-                            ))}
-                            {encounter.codes.length === 0 && (
-                                <div className="flex-1 flex flex-col items-center justify-center text-center p-4 border border-dashed border-border/50 rounded-xl bg-muted/10">
-                                    <p className="text-[10px] text-muted-foreground/60 italic leading-relaxed">
-                                        Codes will be suggested based on your Assessment & Plan.
-                                    </p>
-                                </div>
-                            )}
-                        </div>
+                    <LesionImagePanel onImagesChange={handleImagesChange} />
+                    <div className="bg-card border border-border/50 rounded-2xl p-5">
+                        <h3 className="font-bold text-white text-xs uppercase tracking-widest">Medical Billing</h3>
+                        <p className="mt-2 text-xs text-muted-foreground">Billing code suggestions are unavailable.</p>
                     </div>
                 </section>
             </div>

@@ -58,3 +58,11 @@ npm run test:soap
 If macOS denies Chromium multi-process startup in an isolated runner, use
 `PW_SINGLE_PROCESS=1 npm run test:soap` with the headless shell above. This
 disables GPU acceleration and runs Chromium in one process for this local test.
+
+If single-process Chromium exits between tests, run each regression in a
+separate invocation with the same browser configuration.
+
+```sh
+PW_SINGLE_PROCESS=1 npm run test:soap -- --grep "manual SOAP sections"
+PW_SINGLE_PROCESS=1 npm run test:soap -- --grep "sample analyses"
+```

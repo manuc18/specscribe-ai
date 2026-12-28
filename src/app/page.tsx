@@ -5,12 +5,10 @@ import {
   Users,
   FileText,
   Clock,
-  ShieldCheck,
   Plus,
   ArrowRight,
   ChevronRight,
   Calendar,
-  Activity,
   ArrowUpRight,
   User
 } from "lucide-react";
@@ -36,7 +34,7 @@ export default function Dashboard() {
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4">
         <div>
           <h1 className="text-3xl font-bold tracking-tight text-white mb-2">Dashboard</h1>
-          <p className="text-muted-foreground">Welcome back. Here&apos;s your clinical overview.</p>
+          <p className="text-muted-foreground">Synthetic-data demo. Encounters are stored in this browser.</p>
         </div>
         <Link
           href="/encounter"
@@ -63,18 +61,18 @@ export default function Dashboard() {
           trendUp={stats.pendingReview > 0}
         />
         <StatsCard
-          title="Time Saved"
-          value={`${stats.timeSavedMinutes}m`}
+          title="Draft Notes"
+          value={stats.drafts.toString()}
           icon={Clock}
-          trend="Estimated today"
-          trendUp={true}
+          trend="Saved in this browser"
+          trendUp={false}
         />
         <StatsCard
-          title="Avg Accuracy"
-          value="96%"
-          icon={Activity}
-          trend="AI validation score"
-          trendUp={true}
+          title="Finalized Today"
+          value={stats.completedToday.toString()}
+          icon={FileText}
+          trend="Completed encounters"
+          trendUp={false}
         />
       </div>
 

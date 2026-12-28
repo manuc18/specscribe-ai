@@ -1,7 +1,5 @@
 <div align="center">
   <h1>SpecScribe AI 🩺</h1>
-  <p><strong>The Future of Precision Clinical Documentation</strong></p>
-  <p>An advanced AI-powered clinical scribe engineered for modern healthcare professionals. It transforms patient-doctor consultations into streamlined, high-tech experiences.</p>
 
   [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
   [![Next.js](https://img.shields.io/badge/Next.js-14-black)](https://nextjs.org/)
@@ -11,41 +9,28 @@
 
 <br />
 
-> **SpecScribe AI** is a dermatology documentation prototype with live transcription, an encounter editor, and a lesion image workflow.
+> **SpecScribe AI** is a synthetic-data documentation prototype with demo transcripts, a manual SOAP editor, and image attachments. The repository also contains an offline referral evidence retrieval benchmark. Use synthetic data in this prototype.
 
 ---
 
 ## 🌟 Key Features
 
 ### 1. 🎙️ Ambient Real-Time Scribing
-- **Live Transcription**: High-accuracy, low-latency capture of the doctor-patient dialogue.
-- **Smart Diarization**: Intelligently distinguishes between clinician and patient voices.
-- **Zero-Interface Interaction**: Engage with patients fully while SpecScribe handles documentation in the background.
+- **Demo transcript**: Simulates a consultation for local workflow testing.
 
 ### 2. 📝 SOAP Note Editor
 - **Manual documentation**: Clinicians can refer to the transcript while entering Subjective, Objective, Assessment, and Plan sections.
 - **Draft and finalize**: Save an encounter as a draft or finalize the note after review.
 - **Generation status**: Automated SOAP drafting is unavailable in this prototype. The [synthetic regression suite](evals/README.md) verifies that the endpoint returns an error without a draft.
 
-### 3. 👁️ AI Lesion Vision Analysis
-- **Advanced Image Intelligence**: Upload or capture lesion images for instant AI pre-analysis.
-- **Morphological Recognition**: Identifies critical features like borders, symmetry, color distribution, and more.
-- **Clinical Decision Support**: Provides a preliminary analysis based on standard medical criteria (e.g., ABCDE).
+### 3. Image attachments and encounter history
 
-### 4. 🏥 Patient Continuity Hub
-- **Historical Context**: Centralized patient profiles detailing past encounters and progress over time.
-- **Clinic Dashboard**: Track "Time Saved", documentation efficiency, and clinic throughput at a glance.
+Attach images to a local encounter and reopen saved notes in the same browser.
+Automated image analysis and billing suggestions are unavailable.
 
----
+### 4. Referral evidence evaluation
 
-## 🛠️ Technology Stack
-
-SpecScribe AI is built with modern, scalable, and enterprise-grade technologies:
-
-- **Frontend Application**: Next.js (App Router), React 18, Tailwind CSS
-- **AI / Speech-to-Text**: Deepgram Nova-2 (Ultra-fast ambient listening)
-- **AI / Reasoning & Vision**: Anthropic Claude & OpenAI (Medical reasoning, SOAP generation, image analysis)
-- **Backend & Database**: Supabase (PostgreSQL, Auth, Storage)
+Run the [Python benchmark](evals/referral/README.md) to compare retrieval baselines and inspect source-level failures. See the [engineering roadmap](docs/roadmap.md) for the audit and the next portfolio milestone.
 
 ---
 
@@ -55,37 +40,29 @@ Follow these instructions to set up SpecScribe AI locally for development or to 
 
 ### Prerequisites
 
-- Node.js (v18 or higher)
-- npm or yarn package manager
-- API Keys for **Deepgram**, **Anthropic/OpenAI**, and **Supabase**.
+- Node.js 22 and npm
+- Python 3.10 or newer for the evaluation scripts
 
 ### Installation
 
 1. **Clone the repository:**
    ```bash
-   git clone https://github.com/your-org/specscribe-ai.git
+   git clone https://github.com/manuc18/specscribe-ai.git
    cd specscribe-ai
    ```
 
 2. **Install dependencies:**
    ```bash
-   npm install
+   npm ci
    ```
 
-3. **Set up environment variables:**
-   Copy the example environment file and fill in your keys:
-   ```bash
-   cp .env.example .env.local
-   ```
-   *Required variables include Supabase credentials and AI provider keys.*
-
-4. **Run the development server:**
+3. **Run the synthetic demo:**
    ```bash
    npm run dev
    ```
 
-5. **Open the App:**
-   Navigate to [http://localhost:3000](http://localhost:3000) in your browser.
+4. **Open the app:**
+   Navigate to [http://localhost:3000](http://localhost:3000) in your browser. The synthetic demo requires no credentials.
 
 ---
 
@@ -97,8 +74,8 @@ Please read our [Contributing Guidelines](CONTRIBUTING.md) to understand our wor
 
 ### Core Values
 - **Clinician First**: Every feature we build should save time or reduce cognitive load.
-- **Patient Privacy**: Security and data privacy (HIPAA compliance) are foundational.
-- **Reliability**: Healthcare software must not fail. Always test thoroughly.
+- **Patient Privacy**: Use synthetic fixtures in the prototype and its tests.
+- **Reliability**: Verify workflow changes against reproducible regression cases.
 
 ---
 

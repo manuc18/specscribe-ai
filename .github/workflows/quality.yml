@@ -1,0 +1,42 @@
+name: Quality checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci
+      - run: npm run lint
+      - run: python3 -B -m unittest discover -s evals/referral
+      - run: python3 -B evals/referral/evaluate.py
+      - run: npx playwright install --with-deps --only-shell chromium
+      - run: npm run test:soap
+      - name: SOAP endpoint regression
+        env:
+          NEXT_TELEMETRY_DISABLED: '1'
+        run: |
+          npm run dev -- --hostname 127.0.0.1 --port 3198 > "$RUNNER_TEMP/specscribe.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          if ! curl --silent --show-error --retry 30 --retry-connrefused --retry-delay 1 \
+            --output /dev/null http://127.0.0.1:3198/api/generate-soap; then
+            cat "$RUNNER_TEMP/specscribe.log"
+            exit 1
+          fi
+          python3 evals/soap_regression.py --base-url http://127.0.0.1:3198

@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useRef, useCallback, useEffect } from "react";
-import { cn } from "@/lib/utils";
 import {
     Image as ImageIcon,
     Camera,
@@ -9,9 +8,6 @@ import {
     X,
     ZoomIn,
     Trash2,
-    CheckCircle2,
-    Loader2,
-    Sparkles
 } from "lucide-react";
 
 export interface LesionImage {
@@ -19,7 +15,6 @@ export interface LesionImage {
     src: string; // base64 data URL
     file: File;
     bodySite?: string;
-    analysisJson?: Record<string, unknown>;
     timestamp: Date;
 }
 
@@ -50,16 +45,12 @@ export function LesionImagePanel({ onImagesChange }: LesionImagePanelProps) {
 
     const removeImage = useCallback(
         (id: string) => {
-            setImages((prev) => {
-                const updated = prev.filter((img) => img.id !== id);
-                onImagesChange?.(updated);
-                return updated;
-            });
+            setImages(prev => prev.filter(image => image.id !== id));
             if (previewImage?.id === id) {
                 setPreviewImage(null);
             }
         },
-        [onImagesChange, previewImage]
+        [previewImage]
     );
 
     // ── File Upload ──────────────────────────────────────────────────────
@@ -258,6 +249,7 @@ export function LesionImagePanel({ onImagesChange }: LesionImagePanelProps) {
                             {/* Hover overlay */}
                             <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
                                 <button
+                                    aria-label="Preview attached image"
                                     onClick={(e) => {
                                         e.stopPropagation();
                                         setPreviewImage(img);
@@ -267,6 +259,7 @@ export function LesionImagePanel({ onImagesChange }: LesionImagePanelProps) {
                                     <ZoomIn size={14} />
                                 </button>
                                 <button
+                                    aria-label="Remove attached image"
                                     onClick={(e) => {
                                         e.stopPropagation();
                                         removeImage(img.id);
@@ -276,14 +269,6 @@ export function LesionImagePanel({ onImagesChange }: LesionImagePanelProps) {
                                     <Trash2 size={14} />
                                 </button>
                             </div>
-                            {/* Analysis Badge */}
-                            {img.analysisJson && (
-                                <div className="absolute top-1 right-1">
-                                    <div className="bg-primary p-0.5 rounded-full shadow-lg border border-black/20">
-                                        <CheckCircle2 size={10} className="text-black" />
-                                    </div>
-                                </div>
-                            )}
                             {/* Timestamp */}
                             <div className="absolute bottom-0 inset-x-0 px-1 py-0.5 bg-black/50 text-[8px] text-white/70 text-center truncate">
                                 {img.timestamp.toLocaleTimeString()}
@@ -309,43 +294,17 @@ export function LesionImagePanel({ onImagesChange }: LesionImagePanelProps) {
                         removeImage(id);
                         setPreviewImage(null);
                     }}
-                    onAnalysisComplete={(id, analysis) => {
-                        setImages(prev => prev.map(img =>
-                            img.id === id ? { ...img, analysisJson: analysis } : img
-                        ));
-                        setPreviewImage(prev => prev ? { ...prev, analysisJson: analysis } : null);
-                    }}
                 />
             )}
         </div>
     );
 }
 
-function ImagePreviewModal({ image, onClose, onRemove, onAnalysisComplete }: {
+function ImagePreviewModal({ image, onClose, onRemove }: {
     image: LesionImage,
     onClose: () => void,
     onRemove: (id: string) => void,
-    onAnalysisComplete: (id: string, analysis: any) => void
 }) {
-    const [isAnalyzing, setIsAnalyzing] = useState(false);
-
-    const runAnalysis = async () => {
-        setIsAnalyzing(true);
-        try {
-            const res = await fetch("/api/analyze-lesion", {
-                method: "POST",
-                body: JSON.stringify({ image: image.src })
-            });
-            if (!res.ok) throw new Error("Analysis failed");
-            const data = await res.json();
-            onAnalysisComplete(image.id, data.analysis);
-        } catch (e) {
-            console.error(e);
-        } finally {
-            setIsAnalyzing(false);
-        }
-    };
-
     return (
         <div
             className="fixed inset-0 z-50 bg-black/95 backdrop-blur-md flex items-center justify-center p-4 sm:p-8"
@@ -378,85 +337,10 @@ function ImagePreviewModal({ image, onClose, onRemove, onAnalysisComplete }: {
                     </div>
                 </div>
 
-                {/* Analysis Panel */}
-                <div className="w-full md:w-[350px] border-l border-border/50 flex flex-col bg-card/50">
-                    <div className="p-5 border-b border-border/50 flex justify-between items-center">
-                        <h3 className="font-bold text-white text-sm uppercase tracking-widest">AI Analysis</h3>
-                        {!image.analysisJson && (
-                            <button
-                                onClick={runAnalysis}
-                                disabled={isAnalyzing}
-                                className="bg-primary/10 text-primary hover:bg-primary hover:text-black border border-primary/20 px-3 py-1 rounded-lg text-xs font-bold transition-all disabled:opacity-50 flex items-center gap-2"
-                            >
-                                {isAnalyzing ? <Loader2 size={12} className="animate-spin" /> : <Sparkles size={12} />}
-                                Analyze
-                            </button>
-                        )}
-                    </div>
-
-                    <div className="flex-1 overflow-y-auto p-5 custom-scrollbar">
-                        {isAnalyzing ? (
-                            <div className="h-full flex flex-col items-center justify-center text-center space-y-4">
-                                <Loader2 size={32} className="text-primary animate-spin" />
-                                <p className="text-sm text-muted-foreground animate-pulse">Running Deep Neural Analysis...</p>
-                            </div>
-                        ) : image.analysisJson ? (
-                            <div className="space-y-6 animate-in fade-in duration-500">
-                                <div>
-                                    <label className="text-[10px] font-bold uppercase text-primary tracking-widest mb-1 block">Diagnosis Estimate</label>
-                                    <p className="text-lg font-bold text-white leading-tight">{(image.analysisJson as any).lesion_type}</p>
-                                    <div className={cn(
-                                        "mt-2 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase border",
-                                        (image.analysisJson as any).concern_level === 'Benign' ? "bg-green-500/10 text-green-500 border-green-500/20" : "bg-yellow-500/10 text-yellow-500 border-yellow-500/20"
-                                    )}>
-                                        Level: {(image.analysisJson as any).concern_level}
-                                    </div>
-                                </div>
-
-                                <div className="space-y-3">
-                                    <label className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest block">ABCDE Criteria</label>
-                                    <div className="grid grid-cols-2 gap-2">
-                                        {Object.entries((image.analysisJson as any).abcde_criteria).map(([key, val]) => (
-                                            <div key={key} className="p-2 rounded-lg bg-secondary/30 border border-border/30">
-                                                <p className="text-[8px] uppercase text-muted-foreground font-bold">{key}</p>
-                                                <p className="text-[10px] text-white font-medium truncate">{val as string}</p>
-                                            </div>
-                                        ))}
-                                    </div>
-                                </div>
-
-                                <div>
-                                    <label className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest mb-1 block">Morphology</label>
-                                    <p className="text-xs text-foreground/80 leading-relaxed italic border-l-2 border-primary/30 pl-3">
-                                        "{(image.analysisJson as any).morphology}"
-                                    </p>
-                                </div>
-
-                                <div>
-                                    <label className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest mb-2 block">Differentials</label>
-                                    <div className="flex flex-wrap gap-1.5">
-                                        {(image.analysisJson as any).differential_diagnosis.map((d: string) => (
-                                            <span key={d} className="px-2 py-1 rounded bg-muted/50 text-[10px] text-white border border-border/50">
-                                                {d}
-                                            </span>
-                                        ))}
-                                    </div>
-                                </div>
-                            </div>
-                        ) : (
-                            <div className="h-full flex flex-col items-center justify-center text-center p-4 gap-3 bg-muted/10 rounded-2xl border border-dashed border-border/50">
-                                <Sparkles size={24} className="text-muted-foreground/30" />
-                                <p className="text-xs text-muted-foreground">Click 'Analyze' to run AI visual extraction on this lesion.</p>
-                            </div>
-                        )}
-                    </div>
-
-                    <div className="p-4 bg-muted/20 border-t border-border/50 text-[10px] text-muted-foreground text-center">
-                        Clinical decision support only. Not for final diagnosis.
-                    </div>
+                <div className="p-5 border-t md:border-t-0 md:border-l border-border/50 bg-card/50 md:w-[250px]">
+                    <p className="text-sm text-muted-foreground">Image analysis is unavailable.</p>
                 </div>
             </div>
         </div>
     );
 }
-
