@@ -28,7 +28,8 @@ jobs:
       - run: python3 -B -m unittest discover -s evals/referral
       - run: python3 -B evals/referral/evaluate.py
       - run: npx playwright install --with-deps --only-shell chromium
-      - run: npm run test:soap
+      - run: npm run test:referral
+      - run: npm run test:e2e
       - name: SOAP endpoint regression
         env:
           NEXT_TELEMETRY_DISABLED: '1'

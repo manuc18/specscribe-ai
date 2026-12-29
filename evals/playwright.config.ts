@@ -4,7 +4,7 @@ import { resolve } from "node:path";
 const baseURL = "http://127.0.0.1:3197";
 
 export default defineConfig({
-  testMatch: "manual-soap.spec.ts",
+  testMatch: "*.spec.ts",
   timeout: 90000,
   outputDir: "../.next/playwright-results",
   use: {

@@ -1,0 +1,140 @@
+[
+  {
+    "id": "hand-therapy",
+    "label": "Hand therapy intake",
+    "documents": [
+      {"id": "fax", "source": "Sending office fax · p1", "text": "Intake\nOrdered service: Hand therapy consultation\nScheduling telephone: 312-555-0114"},
+      {"id": "payer", "source": "Benefits portal · p2", "text": "Health plan: Example Amber Plan\nPrecertification status: Under review"}
+    ],
+    "expected": {
+      "service": {"value": "Hand therapy consultation", "sources": ["fax"]},
+      "payer": {"value": "Example Amber Plan", "sources": ["payer"]},
+      "authorization": {"value": "Pending", "sources": ["payer"]},
+      "callback": {"value": "+13125550114", "sources": ["fax"]}
+    }
+  },
+  {
+    "id": "ocr-labels",
+    "label": "Low-quality scan text",
+    "documents": [
+      {"id": "scan", "source": "OCR text excerpt", "text": "Requested serv1ce: Sleep clinic consultation\nInsurance carrier： Example Slate Plan\nPrior authorizat1on status: Not required\nCa11back phone = (415) 555-0189"}
+    ],
+    "expected": {
+      "service": {"value": "Sleep clinic consultation", "sources": ["scan"]},
+      "payer": {"value": "Example Slate Plan", "sources": ["scan"]},
+      "authorization": {"value": "Not required", "sources": ["scan"]},
+      "callback": {"value": "+14155550189", "sources": ["scan"]}
+    }
+  },
+  {
+    "id": "replaced-response",
+    "label": "Payer response replaced",
+    "documents": [
+      {"id": "fax", "source": "Referral fax", "text": "Requested service: Wound clinic consultation\nPayer: Example Copper Plan"},
+      {"id": "updated", "source": "Updated portal response", "text": "Authorization status: Denied"},
+      {"id": "archived", "source": "Archived portal response", "text": "Authorization status: Approved\nCallback phone: 503-555-0105", "superseded": true}
+    ],
+    "expected": {
+      "service": {"value": "Wound clinic consultation", "sources": ["fax"]},
+      "payer": {"value": "Example Copper Plan", "sources": ["fax"]},
+      "authorization": {"value": "Denied", "sources": ["updated"]},
+      "callback": {"value": null, "status": "missing"}
+    }
+  },
+  {
+    "id": "active-conflict",
+    "label": "Two active payer records",
+    "documents": [
+      {"id": "portal", "source": "Morning portal", "text": "Prior authorization: Required\nCallback number: 617-555-0173"},
+      {"id": "letter", "source": "Payer letter", "text": "Prior authorization: Not required\nCallback phone: 617-555-0174"}
+    ],
+    "expected": {
+      "service": {"value": null, "status": "missing"},
+      "payer": {"value": null, "status": "missing"},
+      "authorization": {"value": null, "status": "conflict", "sources": ["portal", "letter"]},
+      "callback": {"value": null, "status": "conflict", "sources": ["portal", "letter"]}
+    }
+  },
+  {
+    "id": "benefits-near-match",
+    "label": "Coverage is active, authorization absent",
+    "documents": [
+      {"id": "benefits", "source": "Benefits verification", "text": "Payer: Example Indigo Plan\nCoverage: Approved for current enrollment\nMain office phone: 214-555-0132"},
+      {"id": "cover", "source": "Fax cover sheet", "text": "Call our front desk about the fax. Network eligibility verified."}
+    ],
+    "expected": {
+      "service": {"value": null, "status": "missing"},
+      "payer": {"value": "Example Indigo Plan", "sources": ["benefits"]},
+      "authorization": {"value": null, "status": "missing"},
+      "callback": {"value": null, "status": "missing"}
+    }
+  },
+  {
+    "id": "duplicate-evidence",
+    "label": "Consistent duplicate records",
+    "documents": [
+      {"id": "one", "source": "Original intake sheet", "text": "Service requested: Nutrition consultation\nAuthorization status: Authorized\nCallback phone: +1 (720) 555-0138"},
+      {"id": "two", "source": "Copied intake sheet", "text": "Service requested: nutrition consultation\nAuthorization status: Approved\nCallback phone: 720.555.0138"}
+    ],
+    "expected": {
+      "service": {"value": "Nutrition consultation", "sources": ["one", "two"]},
+      "payer": {"value": null, "status": "missing"},
+      "authorization": {"value": "Approved", "sources": ["one", "two"]},
+      "callback": {"value": "+17205550138", "sources": ["one", "two"]}
+    }
+  },
+  {
+    "id": "unresolved-values",
+    "label": "Ambiguous and unreadable fields",
+    "documents": [
+      {"id": "fax", "source": "Partial referral fax", "text": "Requested service: Rehabilitation consultation\nInsurance plan: Example Blue or Example Red\nAuthorization status: Not approved yet\nCallback phone: 206-555-0120 ext 44"},
+      {"id": "fax2", "source": "Second referral sheet", "text": "Ordered service: Occupational therapy consultation"}
+    ],
+    "expected": {
+      "service": {"value": null, "status": "conflict", "sources": ["fax", "fax2"]},
+      "payer": {"value": null, "status": "unclear", "sources": ["fax"]},
+      "authorization": {"value": null, "status": "unclear", "sources": ["fax"]},
+      "callback": {"value": null, "status": "unclear", "sources": ["fax"]}
+    }
+  },
+  {
+    "id": "severe-ocr",
+    "label": "Authorization label corrupted by OCR",
+    "documents": [
+      {"id": "scan", "source": "OCR text excerpt", "text": "Requested service: Hearing evaluation\nPr10r authorizatlon status: Pending\nInsurance plan: Example Pearl Plan"}
+    ],
+    "expected": {
+      "service": {"value": "Hearing evaluation", "sources": ["scan"]},
+      "payer": {"value": "Example Pearl Plan", "sources": ["scan"]},
+      "authorization": {"value": "Pending", "sources": ["scan"], "expectedMiss": "unrecognized OCR label"},
+      "callback": {"value": null, "status": "missing"}
+    }
+  },
+  {
+    "id": "unstructured-payer-prose",
+    "label": "Values in unstructured payer prose",
+    "documents": [
+      {"id": "letter", "source": "Payer letter", "text": "No prior authorization is needed for this referral. For scheduling, call the intake team at 646-555-0129."}
+    ],
+    "expected": {
+      "service": {"value": null, "status": "missing"},
+      "payer": {"value": null, "status": "missing"},
+      "authorization": {"value": "Not required", "sources": ["letter"], "expectedMiss": "value appears in prose"},
+      "callback": {"value": "+16465550129", "sources": ["letter"], "expectedMiss": "value appears in prose"}
+    }
+  },
+  {
+    "id": "only-old-records",
+    "label": "All evidence has been superseded",
+    "documents": [
+      {"id": "old", "source": "Retracted fax", "text": "Requested service: Mobility assessment\nPayer: Example Olive Plan\nAuthorization status: Approved\nCallback phone: 408-555-0182", "superseded": true},
+      {"id": "replace", "source": "Replacement cover sheet", "text": "See replacement packet when received.\nRequested service: [illegible]"}
+    ],
+    "expected": {
+      "service": {"value": null, "status": "missing"},
+      "payer": {"value": null, "status": "missing"},
+      "authorization": {"value": null, "status": "missing"},
+      "callback": {"value": null, "status": "missing"}
+    }
+  }
+]
